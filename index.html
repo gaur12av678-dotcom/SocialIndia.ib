@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="description" content="SocialIndia — India's video sharing platform. Watch, create, and share videos." />
+    <meta name="google-site-verification" content="X6EFZB3sG5GWRK0ZgAAoJdEdADBHeWsmZqBiAzb3bVM" />
+    <meta name="application-name" content="SocialIndia" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SocialIndia" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SocialIndia" />
+    <meta property="og:title" content="SocialIndia" />
+    <meta property="og:description" content="India's video sharing platform. Watch, create, and share videos." />
+
+    <!--
+      Preconnect budget: keep to ≤ 2 origins.
+      Each preconnect opens a TCP + TLS handshake even if never used — more than
+      2-3 origins wastes bandwidth on mobile and adds RTT before the browser can
+      use those connections.
+
+      Priority 1: Supabase (API + Storage + Auth — same origin for this project)
+      Priority 2: dns-prefetch only for secondary origins (no full TLS negotiation)
+    -->
+    <link rel="preconnect" href="https://egdjrypifswctxlhgnxo.supabase.co" crossorigin />
+    <!-- Secondary origins: dns-prefetch only — resolves the hostname without a full handshake -->
+    <link rel="dns-prefetch" href="https://miaoda-conversation-file.s3cdn.medo.dev" />
+
+  <!-- Critical CSS: prevent FOUC, reserve layout, render meaningful skeleton before JS -->
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      html,body{margin:0;padding:0;background:#0f0f0f;color:#fff;min-height:100dvh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+      #root{min-height:100dvh;display:flex;flex-direction:column}
+      body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+      /* ── Page skeleton: visible BEFORE any JS parses (LCP element) ── */
+      /* Skeleton colours */
+      :root{--sk:rgba(255,255,255,.06);--sk2:rgba(255,255,255,.1)}
+      @media(prefers-color-scheme:light){:root{background:#f9f9f9!important}html,body{background:#f9f9f9}#root-loader,#sk-wrap{background:#f9f9f9}:root{--sk:rgba(0,0,0,.06);--sk2:rgba(0,0,0,.1)}}
+
+      /* Skeleton shimmer animation */
+      @keyframes sk-shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+      .sk{background:linear-gradient(90deg,var(--sk) 25%,var(--sk2) 50%,var(--sk) 75%);background-size:600px 100%;animation:sk-shimmer 1.4s ease infinite;border-radius:4px}
+
+      /* Top nav bar skeleton */
+      #sk-nav{height:56px;background:#161616;display:flex;align-items:center;padding:0 16px;gap:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+      #sk-nav .sk-logo{width:120px;height:24px}
+      #sk-nav .sk-spacer{flex:1}
+      #sk-nav .sk-avatar{width:32px;height:32px;border-radius:50%}
+
+      /* Content area */
+      #sk-wrap{display:flex;min-height:calc(100dvh - 56px);background:#0f0f0f;padding:16px}
+      /* Sidebar stub */
+      #sk-side{width:240px;flex-shrink:0;padding-right:16px;display:none}
+      @media(min-width:1024px){#sk-side{display:block}}
+      .sk-menu-item{height:36px;margin-bottom:8px;border-radius:8px}
+      /* Video grid */
+      #sk-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-content:start}
+      .sk-card{display:flex;flex-direction:column;gap:8px}
+      .sk-thumb{width:100%;aspect-ratio:16/9;border-radius:10px}
+      .sk-title{height:14px;width:90%}
+      .sk-sub{height:12px;width:60%;margin-top:2px}
+
+      /* Loader spinner (shown during SW / React init) */
+      #root-loader{position:fixed;inset:0;display:flex;flex-direction:column;background:#0f0f0f;z-index:9999;transition:opacity .25s ease}
+      #root-loader.gone{opacity:0;pointer-events:none}
+
+      /* Scrollbar */
+      *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+      ::-webkit-scrollbar{width:6px;height:6px}
+      ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+    </style>
+  </head>
+  <body>
+    <!-- Inline loader: visible immediately while the JS bundle parses -->
+    <!-- Shows a full-page skeleton (nav + video card grid) so the LCP element
+         is a large above-fold rectangle that paints from inline CSS — zero JS wait. -->
+    <div id="root-loader" aria-hidden="true">
+      <!-- Nav bar skeleton -->
+      <div id="sk-nav">
+        <div class="sk sk-logo"></div>
+        <div class="sk-spacer"></div>
+        <div class="sk sk-avatar"></div>
+      </div>
+      <!-- Content skeleton -->
+      <div id="sk-wrap">
+        <!-- Sidebar (desktop only) -->
+        <div id="sk-side">
+          <div class="sk sk-menu-item"></div>
+          <div class="sk sk-menu-item"></div>
+          <div class="sk sk-menu-item"></div>
+          <div class="sk sk-menu-item"></div>
+          <div class="sk sk-menu-item"></div>
+        </div>
+        <!-- Video card grid — 8 cards covers ~2 rows on desktop, 1 col on mobile -->
+        <div id="sk-grid">
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+          <div class="sk-card"><div class="sk sk-thumb"></div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script>
+      // Remove the loader once React mounts (#root gets children)
+      (function(){
+        var o = new MutationObserver(function(){
+          var r = document.getElementById('root');
+          if(r && r.firstChild){
+            var l = document.getElementById('root-loader');
+            if(l){l.classList.add('gone');setTimeout(function(){l.remove()},400);}
+            o.disconnect();
+          }
+        });
+        o.observe(document.getElementById('root'),{childList:true});
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

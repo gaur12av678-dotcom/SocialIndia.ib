@@ -1,0 +1,488 @@
+/* ─── CSS containment + content-visibility for off-screen card rows ────── */
+/* Applied via utility classes on VideoCard wrappers; keeps compositor layer
+   budgets low and avoids unnecessary layout/paint for off-screen content. */
+.contain-card {
+  contain: layout style paint;
+}
+.content-auto {
+  content-visibility: auto;
+  /* Reserve a row height so scroll position is stable while items are off-screen */
+  contain-intrinsic-size: auto 260px;
+}
+
+/* ─── GPU-accelerated animations ─────────────────────────────────────────── */
+/* Force composited layers for elements that animate frequently */
+.video-card-hover {
+  will-change: transform;
+  transform: translateZ(0);  /* promote to own compositor layer */
+}
+.animate-spin {
+  will-change: transform;
+}
+/* Skeleton pulse: use opacity only (GPU-composited), never layout properties */
+.skeleton-pulse {
+  animation: skeleton-fade 1.5s ease-in-out infinite;
+  will-change: opacity;
+}
+@keyframes skeleton-fade {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: hsl(var(--border)); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
+
+/* ─── Reduce motion: replace heavy animations with instant transitions ──── */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton-pulse { animation: none; opacity: 0.7; }
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+
+    /* SocialIndia Blue Brand */
+    --background: 0 0% 100%;
+    --foreground: 220 14% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 14% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 14% 10%;
+
+    /* Electric Blue primary */
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 214 32% 94%;
+    --secondary-foreground: 220 14% 20%;
+
+    --muted: 214 32% 94%;
+    --muted-foreground: 215 14% 44%;
+
+    --accent: 214 32% 92%;
+    --accent-foreground: 220 14% 20%;
+
+    --destructive: 4 86% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 221 83% 53%;
+
+    /* Charts */
+    --chart-1: 221 83% 53%;
+    --chart-2: 160 60% 42%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 280 65% 58%;
+    --chart-5: 4 86% 58%;
+
+    /* Status */
+    --success: 142 72% 38%;
+    --warning: 38 92% 50%;
+    --info: 199 89% 46%;
+    --error: 4 86% 58%;
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 220 10% 28%;
+    --sidebar-primary: 221 83% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 32% 92%;
+    --sidebar-accent-foreground: 220 14% 20%;
+    --sidebar-border: 214 20% 90%;
+    --sidebar-ring: 221 83% 53%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(200 85% 45%));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(214 32% 97%));
+    --gradient-background: linear-gradient(180deg, hsl(214 40% 97%), hsl(0 0% 100%));
+
+    /* Shadows */
+    --shadow-card: 0 1px 3px 0 hsl(220 14% 10% / 0.08), 0 1px 2px -1px hsl(220 14% 10% / 0.06);
+    --shadow-hover: 0 4px 12px 0 hsl(220 14% 10% / 0.12), 0 2px 4px -2px hsl(220 14% 10% / 0.08);
+
+    /* Education aliases (compat) */
+    --education-blue: 221 83% 53%;
+    --education-green: 160 60% 42%;
+  }
+
+  .dark {
+    --background: 224 20% 8%;
+    --foreground: 213 27% 94%;
+    --card: 224 18% 11%;
+    --card-foreground: 213 27% 94%;
+    --popover: 224 18% 11%;
+    --popover-foreground: 213 27% 94%;
+
+    --primary: 221 83% 62%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 224 14% 18%;
+    --secondary-foreground: 213 27% 85%;
+
+    --muted: 224 14% 18%;
+    --muted-foreground: 215 16% 58%;
+
+    --accent: 224 14% 16%;
+    --accent-foreground: 213 27% 88%;
+
+    --destructive: 4 80% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 224 14% 20%;
+    --input: 224 14% 20%;
+    --ring: 221 83% 62%;
+
+    --chart-1: 221 83% 62%;
+    --chart-2: 160 55% 50%;
+    --chart-3: 38 85% 58%;
+    --chart-4: 280 60% 65%;
+    --chart-5: 4 80% 62%;
+
+    --success: 142 68% 48%;
+    --warning: 38 85% 58%;
+    --info: 199 80% 55%;
+    --error: 4 80% 60%;
+
+    --sidebar-background: 224 22% 7%;
+    --sidebar-foreground: 213 20% 80%;
+    --sidebar-primary: 221 83% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 14% 14%;
+    --sidebar-accent-foreground: 213 27% 88%;
+    --sidebar-border: 224 14% 15%;
+    --sidebar-ring: 221 83% 62%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(221 83% 62%), hsl(200 85% 52%));
+    --gradient-card: linear-gradient(180deg, hsl(224 18% 11%), hsl(224 20% 9%));
+    --gradient-background: linear-gradient(180deg, hsl(224 22% 8%), hsl(224 20% 8%));
+
+    --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.30), 0 1px 2px -1px hsl(0 0% 0% / 0.25);
+    --shadow-hover: 0 4px 12px 0 hsl(0 0% 0% / 0.40), 0 2px 4px -2px hsl(0 0% 0% / 0.30);
+
+    --education-blue: 221 83% 62%;
+    --education-green: 160 55% 50%;
+  }
+}
+
+/* ── Shorts Editor Design Tokens ── */
+:root {
+  --editor-bg: #07090f;
+  --editor-panel: #0d1117;
+  --editor-panel-2: #111827;
+  --editor-border: rgba(255,255,255,0.09);
+  --editor-accent: #1677ff;
+  --editor-accent-2: #0e5cc9;
+  --editor-track-video: #1677ff;
+  --editor-track-overlay: #7C3AED;
+  --editor-track-sticker: #DB2777;
+  --editor-track-audio: #059669;
+  --editor-playhead: #FFD600;
+  --editor-text: rgba(255,255,255,0.95);
+  --editor-text-muted: rgba(255,255,255,0.45);
+  --editor-glass: rgba(13,17,23,0.9);
+}
+
+/* Glassmorphism utilities */
+.glass-panel {
+  background: var(--editor-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--editor-border);
+}
+
+/* ── Mobile Shorts Creator ─────────────────────────────────── */
+.sc-glass {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.22);
+}
+.sc-glass-dark {
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+@keyframes sc-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.6); transform: scale(1); }
+  50% { box-shadow: 0 0 0 18px rgba(59,130,246,0); transform: scale(1.04); }
+}
+.sc-record-pulse { animation: sc-pulse 1.6s ease-in-out infinite; }
+@keyframes sc-record-ring {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.12); }
+}
+.sc-record-ring { animation: sc-record-ring 1.2s ease-in-out infinite; }
+@keyframes sc-slide-in-left {
+  from { transform: translateX(-100%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+@keyframes sc-slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes sc-slide-up {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes sc-fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes sc-step-done {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.sc-slide-left  { animation: sc-slide-in-left  0.28s cubic-bezier(.22,1,.36,1) both; }
+.sc-slide-right { animation: sc-slide-in-right 0.28s cubic-bezier(.22,1,.36,1) both; }
+.sc-slide-up    { animation: sc-slide-up  0.32s cubic-bezier(.22,1,.36,1) both; }
+.sc-fade-in     { animation: sc-fade-in   0.25s ease both; }
+.sc-step-done   { animation: sc-step-done 0.35s ease both; }
+
+.editor-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: rgba(255,255,255,0.7);
+  background: transparent;
+  font-size: 10px;
+  min-width: 60px;
+  user-select: none;
+}
+.editor-tool-btn:hover {
+  background: rgba(108,99,255,0.15);
+  border-color: rgba(108,99,255,0.3);
+  color: rgba(255,255,255,0.95);
+}
+.editor-tool-btn.active {
+  background: rgba(108,99,255,0.25);
+  border-color: var(--editor-accent);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(108,99,255,0.3);
+}
+
+.editor-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.15);
+  outline: none;
+  cursor: pointer;
+}
+.editor-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--editor-accent);
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(108,99,255,0.6);
+}
+.editor-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--editor-accent);
+  cursor: pointer;
+  border: none;
+}
+
+.timeline-clip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  transition: box-shadow 0.1s ease;
+  overflow: hidden;
+}
+.timeline-clip:active { cursor: grabbing; }
+.timeline-clip.selected {
+  box-shadow: 0 0 0 2px var(--editor-accent), 0 0 16px rgba(108,99,255,0.4);
+  border-color: var(--editor-accent);
+}
+.timeline-clip.locked {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background-image: repeating-linear-gradient(
+    45deg, transparent, transparent 4px, rgba(255,255,255,0.04) 4px, rgba(255,255,255,0.04) 8px
+  );
+}
+
+.waveform-bar {
+  width: 3px;
+  background: rgba(5,150,105,0.6);
+  border-radius: 2px;
+  transition: height 0.05s;
+}
+
+@keyframes editor-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.editor-pulse { animation: editor-pulse 1.5s infinite; }
+
+@keyframes editor-slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.editor-slide-up { animation: editor-slide-up 0.2s ease; }
+
+@keyframes editor-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.editor-fade-in { animation: editor-fade-in 0.15s ease; }
+
+@layer base {
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+
+  /* ── Mobile performance: remove 300ms tap delay + kill blue tap flash ── */
+  button, a, [role="button"], input[type="submit"], input[type="button"],
+  label, select, textarea, summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Passive scroll: prevent scroll jank on Android/iOS ── */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── Prevent accidental overscroll bounce on iOS pull-to-refresh ── */
+  html {
+    overscroll-behavior: none;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* Smoother text rendering on low-DPI Android screens */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .video-card-hover {
+    @apply transition-transform duration-200 ease-out;
+    /* Promote to its own GPU layer — prevents layout recalculation during hover scale */
+    will-change: transform;
+  }
+
+  .video-card-hover:hover {
+    transform: scale(1.02);
+  }
+
+  .filter-chip {
+    @apply inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer transition-colors duration-150;
+  }
+
+  .filter-chip-active {
+    @apply bg-foreground text-background;
+  }
+
+  .filter-chip-inactive {
+    @apply bg-secondary text-secondary-foreground hover:bg-muted;
+  }
+
+  .skeleton-pulse {
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes skeleton-pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+}
+
+/* ── Double-tap heart animation for Shorts ─────────────────────────────── */
+@keyframes ping-once {
+  0%   { transform: scale(0.5); opacity: 1; }
+  60%  { transform: scale(1.3); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.animate-ping-once {
+  animation: ping-once 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* ── Fullscreen styles (all browsers) ────────────────────────────────────── */
+:fullscreen,
+:-webkit-full-screen,
+:-moz-full-screen,
+:-ms-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  background: #000 !important;
+  border-radius: 0 !important;
+  aspect-ratio: unset !important;
+}
+
+:fullscreen video,
+:-webkit-full-screen video,
+:-moz-full-screen video,
+:-ms-fullscreen video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+:fullscreen .absolute,
+:-webkit-full-screen .absolute,
+:-moz-full-screen .absolute,
+:-ms-fullscreen .absolute {
+  position: absolute !important;
+}
